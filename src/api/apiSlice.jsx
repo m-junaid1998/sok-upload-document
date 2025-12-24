@@ -4,9 +4,8 @@ import { dataToQueryParameter } from "./APIHelper";
 
 export const apiSlice = createApi({
   baseQuery: fetchBaseQuery({
-    baseUrl: "",
+    baseUrl: "http://127.0.0.1:8000",
   }),
-
   endpoints: (builder) => ({
     get: builder.query({
       query: (endpoint) => endpoint,
@@ -28,7 +27,6 @@ export const apiSlice = createApi({
     }),
     put: builder.mutation({
       query: (arg) => ({
-        // url: arg.endpoint,
         url: arg.params
           ? `${arg.endpoint}${dataToQueryParameter(arg?.params)}`
           : arg?.endpoint,
@@ -51,7 +49,6 @@ export const apiSlice = createApi({
         body: arg?.data,
       }),
     }),
-
     patch: builder.mutation({
       query: (arg) => ({
         url: arg.params
@@ -64,26 +61,15 @@ export const apiSlice = createApi({
         },
       }),
     }),
-    // upload: builder.mutation({
-    //   query: (arg) => {
-    //     var bodyFormData = new FormData();
-    //     bodyFormData.append("file", arg.data);
-    //     return {
-    //       url: arg.params
-    //         ? `${arg.endpoint}${dataToQueryParameter(arg?.params)}`
-    //         : arg?.endpoint,
-    //       method: "POST",
-    //       body: bodyFormData,
-    //     };
-    //   },
-    // }),
     upload: builder.mutation({
       query: (arg) => {
         const bodyFormData = new FormData();
         bodyFormData.append("file", arg.data);
-        bodyFormData.append("category", arg.category || "general");
+        bodyFormData.append("category", arg?.category);
         return {
-          url: arg.endpoint,
+          url: arg.params
+            ? `${arg.endpoint}${dataToQueryParameter(arg?.params)}`
+            : arg?.endpoint,
           method: "POST",
           body: bodyFormData,
         };
