@@ -2636,3 +2636,47 @@ font-size: 16px !important;
   max-width: 30px;
   max-height: 30px;
 }
+
+.login-email-container {
+  border: 2px solid var(--Lavender-Gray);
+  border-radius: 16px;
+  padding: 12px;
+  position: relative;
+  background-color: var(--white);
+}
+
+.login-email-container p {
+  margin: 0px;
+  color: var(--Jet-Black);
+}
+
+.login-email-container input {
+  border: none;
+  padding: 0px;
+  width: 100%;
+  padding-right: 35px;
+}
+
+.login-email-container input:focus-visible {
+  outline: none;
+}
+
+.login-email-container button {
+  position: absolute;
+  top: 13%;
+  right: 15px;
+  border: none;
+  background-color: transparent;
+}
+
+.login-email-container button:focus-visible {
+  outline: none;
+}
+
+.login-email-container button img {
+  width: 30px;
+  height: 30px;
+}
+.css-tj5bde-Svg {
+  margin-top: 10px !important;
+}

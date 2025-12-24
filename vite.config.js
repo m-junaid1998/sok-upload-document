@@ -5,12 +5,5 @@ export default defineConfig({
   plugins: [react()],
   server: {
     open: true,
-    proxy: {
-      "/documents": {
-        target: "http://127.0.0.1:8000",
-        changeOrigin: true,
-        secure: false,
-      },
-    },
   },
 });

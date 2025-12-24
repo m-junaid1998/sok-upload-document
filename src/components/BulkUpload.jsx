@@ -4,8 +4,9 @@ import RemoveIcon from "../assets/images/remove-icon.svg";
 import FolderIcon from "../assets/images/folder-icon.svg";
 import { validateFile } from "../utils";
 import { toast } from "react-toastify";
+import { ProgressBar } from "react-bootstrap";
 
-const BulkUpload = ({ onChange, value }) => {
+const BulkUpload = ({ onChange, value, loadingbar }) => {
   const inputRef = useRef(null);
 
   const MAX_FILE_SIZE_MB = 25;
@@ -21,19 +22,17 @@ const BulkUpload = ({ onChange, value }) => {
   };
   const handleOnDrop = (e) => {
     e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (!file) return;
-
-    if (isFileTooLarge(file)) {
-      toast.error(`File is too large. Max size is ${MAX_FILE_SIZE_MB} MB`);
-      return;
-    }
-
-    if (validateFile(file, acceptFileType, acceptedExtensions)) {
-      onChange(file);
-    }
+    handleFileSelection(e.dataTransfer.files[0]);
   };
 
+  const handleFileSelection = (file) => {
+    if (!file) return;
+    if (isFileTooLarge(file))
+      return toast.error(`File is too large. Max ${MAX_FILE_SIZE_MB}MB`);
+    if (!validateFile(file, acceptFileType, acceptedExtensions))
+      return toast.error("Unsupported file type");
+    onChange(file);
+  };
   const acceptFileType =
     "image/png, image/jpeg, image/jpg, application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, text/plain, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel.sheet.binary.macroenabled.12, application/vnd.ms-powerpoint, application/vnd.openxmlformats-officedocument.presentationml.presentation";
   const acceptedExtensions = [
@@ -51,11 +50,28 @@ const BulkUpload = ({ onChange, value }) => {
     ".pptx",
   ];
 
-  const handleCopy = async (e) => {
+  const handleCopy = async (textOrObj) => {
     try {
-      await navigator?.clipboard?.writeText(e?.contentUrls);
+      let textToCopy = "";
+      if (!textOrObj) {
+        toast.error("Nothing to copy");
+        return;
+      }
+      if (typeof textOrObj === "string") {
+        textToCopy = textOrObj;
+      } else if (typeof textOrObj === "object") {
+        textToCopy =
+          textOrObj?.name || textOrObj?.value || textOrObj?.contentUrls || "";
+      }
+      if (!textToCopy) {
+        toast.error("Nothing to copy");
+        return;
+      }
+
+      await navigator?.clipboard?.writeText(textToCopy);
       toast.success("Text copied to clipboard!");
     } catch (err) {
+      console.error("Clipboard copy failed:", err);
       toast.error("Failed to copy!");
     }
   };
@@ -83,25 +99,10 @@ const BulkUpload = ({ onChange, value }) => {
             <span> OR</span>
             <input
               type="file"
-              onChange={(e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-
-                if (isFileTooLarge(file)) {
-                  toast.error(
-                    `File is too large. Max size is ${MAX_FILE_SIZE_MB} MB`
-                  );
-                  e.target.value = "";
-                  return;
-                }
-
-                if (validateFile(file, acceptFileType, acceptedExtensions)) {
-                  onChange(file);
-                }
-              }}
               hidden
               ref={inputRef}
               accept={acceptFileType}
+              onChange={(e) => handleFileSelection(e.target.files[0])}
             />
             <button
               type="button"
@@ -137,6 +138,7 @@ const BulkUpload = ({ onChange, value }) => {
                 <strong style={{ cursor: "pointer" }}>
                   {value?.name || value}
                 </strong>
+                <ProgressBar now={loadingbar} variant="success" />
               </div>
 
               {value && (
